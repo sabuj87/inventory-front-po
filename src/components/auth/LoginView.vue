@@ -1,223 +1,261 @@
-<template>
-  <div class="auth-container">
-    <div class="row h-100">
-      <div class="col-lg-6 h-100 auth-bannar">
-        <!-- <i style="position: fixed;top: 50px;left: 50px;;font-size: 180%;" class="fa-solid fa-arrow-left"></i> -->
+     <template>
 
-        <div class="text-center mt-3">
-          <!-- <h1 class="primary-color" > Welcome to Human Resource</h1> -->
+    <div class="account-page" >
+    <!-- Main Wrapper --> 
+    <div class="main-wrapper">
+     
+      <div style="position: absolute;top:60px;right:  0;">
 
-          <img
-            style="height: 90%; width: 90% "
-            class="auth-image  mt-3"
-            src="@/assets/images/logo/e_rin_logo.png"
-          />
-        </div>
+        <span style="color: #2E2A77;margin-top: 100px; margin-right: 100px;" > <i class="fa fa-question"></i> Help</span>
+
+
       </div>
-      <div class="col-lg-6 auth-form">
-        <img style="position: absolute;top:40px ;right: 120px;height: 80px;width: 200px;"
-            class="auth-image  mt-3"
-            src="@/assets/images/logo/logo_excel.png"
-          />
-        <div class="auth-box">
-          <h3 class="primary-color">Welcome to eRin Device</h3>
 
-          <form id = "new_pasword_form">
-            <label class="m-20 form-lebel">Email</label>
-            <input
-              v-model="reset_email"
-              @input="clearError('reset_email')"
-              class="common-form"
-              type="text"
-            />
+      <div style="margin-top: 10%;" class="account-content ">
+        <h2  class="account-title text-center">Welcome to eRin Device !</h2>
 
-            <span id="reset_email" class="error mt-2"></span>
+        <div class="container">
 
+          <div class="account-box mt-5">
+            <div class="account-wrapper">
+              <p class="account-subtitle">Access to Partner Dashboard</p>
 
+              <!-- Account Form -->
+              <form>
+                <div class="form-group">
+                  <label>Phone Number</label>
+                  <input
+                    id="phone"
+                    v-model="phone"
+                    type="number"
+                    class="form-control"
+                    placeholder="Enter phone number"
+                  />
 
-            <div>
+                </div>
+                <div class="form-group">
+                  <div class="row">
+                    <div class="col">
+                      <label for="userpassword" class="form-label"
+                        >Password</label
+                      >
+                    </div>
+                    <div class="col-auto">
+                      <a class="text-muted" href="auth-recoverpw">
+                        Forgot password?
+                      </a>
+                    </div>
+                  </div>
+                  <div class="position-relative">
+                    <input
+                      v-model="password"
+                      type="password"
+                      class="form-control"
+                      id="password"
+                      placeholder="Enter password"
+                    />
 
+                    <span class="fa fa-eye-slash" id="toggle-password"></span>
+                  </div>
+                </div>
+                <div class="form-group text-center">
               
+
+                  <div id="loader-small">
+                    <span class="loading__dot_small"></span>
+                    <span class="loading__dot_small"></span>
+                    <span class="loading__dot_small"></span>
+                  </div>
+
+                  <button
+                    @click.prevent="login"
+                    class="btn btn-primary account-btn"
+                  >
+                    L O G I N
+                  </button>
+                </div>
+                <div class="account-footer">
+                  <p>
+                    Don't have an account yet?
+                   <router-link :to="{ name: 'register' }">Register</router-link>
+                  </p>
+                </div>
+              </form>
+              <!-- /Account Form -->
             </div>
-            <span @click="show_login_form" class="float-right">Login</span>
-
-          
-            <button @click.prevent="sendNewPassword" class="mt-3 btn-100">Send New Password</button>
-          </form>
-          <form id = "login_form" >
-            <label class="m-20 form-lebel">Email</label>
-            <input
-              v-model="email"
-              @input="clearError('email')"
-              class="common-form"
-              type="text"
-            />
-
-
-            <label class="form-lebel">Password</label>
-
-            <input
-              v-model="password"
-              @input="clearError('password')"
-              class="common-form"
-              type="password"
-            />
-
-            <div>
-
-              
-            </div>
-            <span id="email" class="error mt-2"></span>
-            <div class="mt-2">
-              <span @click="show_new_password_form" class="float-right">Forgot Password?</span>
-            </div>
-
-            <button @click.prevent="login" class="mt-3 btn-100">LOGIN</button>
-          </form>
-
+          </div>
         </div>
       </div>
     </div>
+    <!-- /Main Wrapper -->
+
+    <!-- JAVASCRIPT -->
   </div>
+
+
+
+  
+
 </template>
 
 <script>
 import { Validator } from "@/other/Validator";
 import $ from "jquery";
+
 import axios from "axios";
 
 export default {
   name: "LoginView",
 
   data() {
-    return {
-      loader: document.getElementById("loader"),
-
-    };
+    return {};
   },
 
   methods: {
     login() {
-  var validator = new Validator();
-  var error = validator.validated([
-    { field: "email", value: this.email, type: "required" },
-    {
-      field: "password",
-      value: this.password,
-      type: "required|length",
-      size: 4,
-    },
-  ]);
+      var validator = new Validator();
+      var error = validator.validated([
+        { field: "phone", value: this.phone, type: "required" }, 
 
-  if (error) {
-    console.log(error);
-  } else {
+        {
+          field: "password",
+          value: this.password,
+          type: "required|length",
+          size: 4,
+        },
+      ]);
+
+      if (error) {
+        console.log(error);
+      } else {
+
+        var loader = document.getElementById("loader-small");
+
+       loader.style.display = "block";
     
-    this.loader.style.visibility = "visible";
+        axios
+          .post("auth/login", {
+            auth_type: "phone",
+            phone: this.phone,
+            password: this.password,
+          })
+          .then((response) => {
 
-    axios
-      .post("auth/login", {
-        email: this.email,
-      password: this.password,
-      auth_type: "email",
-      })
-      .then((response) => {
-        
-        const user = response.data;
+            if (response.data.data.type == "partner"){
 
-        this.loader.style.visibility = "hidden";
-
-        localStorage.setItem("user", JSON.stringify(user));
-
-        this.$router.push({ name: "dashboard" });
-
-        
-      })
-      .catch((error) => {
-
-        this.loader.style.visibility = "hidden";
+                   localStorage.setItem("user", JSON.stringify(response.data));
 
 
-          if (error.response.status == 401) {
+                  var permissions=JSON.parse(localStorage.getItem("user")).data.role.permissions
+
+                  var permission = JSON.parse(permissions).partner;
+
+
+                  if( permission.dashboard){
+
+                 this.$router
+                .push({ name: "dashboard" })
+                .then(() => {
+                  // window.location.reload();
+                })
+                .catch((error) => {
+                  console.error(error);
+                });
+
+
+
+
+                }
+
+
+                 else if( permission.applications){
+
+                 this.$router
+                .push({ name: "applications" })
+                .then(() => {
+                  // window.location.reload();
+                })
+                .catch((error) => {
+                  console.error(error);
+                });
+
+
+
+
+
+                  }
+
+
+
+
+
+
+
+           
+            }else{
+
+              $("#email").addClass('error-input')
+              $("#email").val("")
+
+              $("#email").attr("placeholder", "You are not allowed to login");
+
+            }
+
+
+
+           
+          })
+          .catch((error) => {
 
             
-            $('#email').css("display", "block").html(error.response.data.message);
-          }
-        
-      
-      });
-  }
-},
+        var loader = document.getElementById("loader-small");
 
-/**
- * Hides the login form and shows the new password form
- */
-show_new_password_form(){
-  $('#login_form').hide();
-  $('#new_pasword_form').show();
-},
-
-    sendNewPassword(){
+       loader.style.display = "none";
 
 
-      var validator = new Validator();
-  var error = validator.validated([
-    { field: "reset_email", value: this.reset_email, type: "required" },
-  ]);
+             
+            if (error.response.data.errors.password) {
+              $("#password").addClass('error-input')
+              $("#password").val("")
 
-  if (error) {
-
-    console.log(error);
-
-  }else{
-
-    this.loader.style.visibility = "visible";
+              $("#password").attr("placeholder", error.response.data.errors.password[0]);
+              
+            }
 
 
-    axios
-      .post("auth/user/forgot-password", {
-        email: this.reset_email,
-      })
-      .then((response) => {
-        
+            if (error.response.data.errors.email) {
+              $("#email").addClass('error-input')
+              $("#email").val("")
 
-         if(response){
-
-          this.loader.style.visibility = "hidden";
-
-
-          $('#login_form').show();
-          $('#new_pasword_form').hide();
-
-         }
-
-        
-      })
-      .catch((error) => {
-
-        this.loader.style.visibility = "hidden";
-
-
-    
-          if (error.response.status == 404) {
-            $('#reset_email').css("display", "block").html(error.response.data.message);
-          }
-        
-      
-      });
-
-
-
-  }
-
-
-     
+              $("#email").attr("placeholder", error.response.data.errors.email[0]);
+            }
+          });
+      }
     },
 
     clearError(field) {
       $("#" + field).css("display", "none");
     },
   },
+  created() {
+    var scripts = [
+
+
+    "/assets/js/app.js",
+
+
+    ];
+    scripts.forEach(script => {
+      let tag = document.createElement("script");
+      tag.setAttribute("src", script);
+      var allscript = document.getElementById("allscript");
+      allscript.appendChild(tag);
+    });
+
+   
+  }
+
+
 };
 </script>
 

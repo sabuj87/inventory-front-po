@@ -1,83 +1,66 @@
 <template>
-  <div id="app">
-
-    <div class="loder-container" >
-
-       <div id="loader">
-        
-       </div>
+<auth-master-view v-if="this.$route.meta.layout == 'auth'" />
+<partner-master-view v-if="this.$route.meta.layout == 'partner'" />
 
 
 
-      
- 
-    </div>
 
-  <div class="loader-bar" id="loader-bar"></div>
-
-
-
-    <auth-master-view v-if="this.$route.meta.layout === 'auth'" />
-  
-    <master-view v-if="this.$route.meta.layout === 'pages'" />
-
-    
-
-    
-  </div>
 </template>
 
 <script>
-
 import AuthMasterView from "@/components/masterview/AuthMasterView.vue";
-import MasterView from "@/components/masterview/MasterView.vue";
-
-import "@/assets/js/jquery.js"
-import "@/assets/js/bootstrap.js"
-import "@/assets/js/adminlte.js";
-import "@/assets/js/script.js";
-
-
+import PartnerMasterView from "@/components/masterview/PartnerMasterView.vue";
 
 export default {
   components: {
     AuthMasterView,
-    
-    MasterView
-
+    PartnerMasterView,     
+  
   },
 
-  methods:{
+  mounted() {
 
 
-      // loader(){
+    var scripts = [
+ 
 
-      //    var loader = document.getElementById("loader");
+      "/assets/js/jquery-3.6.0.min.js",
+
+      "/assets/js/bootstrap.bundle.min.js",
+  
+      "/assets/js/jquery-ui.min.js",
+     
 
 
-        
-       
 
-      // }
-  },
-  mounted(){
+  
+
+      
+  
+
+
+
+
+      // "/assets/js/adminlte.js",
+
+    ];
+    scripts.forEach(script => {
+      let tag = document.createElement("script");
+      tag.setAttribute("src", script);
+      var allscript = document.getElementById("allscript");
+      allscript.appendChild(tag);
+    });
 
    
   }
 
 
+ 
 
-};
+
+
+
+
+}
 </script>
 
-<style >
-@import '@/assets/sicon/sicon.css';
-@import '@/assets/css/bootstrap.css';
-@import '@/assets/css/adminlte.css';
-@import '@/assets/css/custom.css';
-
-
-
-
-
-</style>

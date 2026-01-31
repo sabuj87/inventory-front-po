@@ -1,0 +1,44 @@
+.custom-select {
+  width: 100%;
+  position: relative;
+  
+}
+
+select {
+  appearance: none;
+  /* safari */
+  -webkit-appearance: none;
+  /* other styles for aesthetics */
+  width: 100%;    
+  font-size: rem;
+  padding: 0.575em 5em 0.575em .8em;
+  background-color: #fff;
+  border: 1px solid #e1e1e1;
+  border-radius: 0.25rem;
+  color: #000000;
+  cursor: pointer;
+}
+
+.custom-select::before,
+.custom-select::after {
+  --size: 0.3rem;
+  position: absolute;
+  content: "";
+  right: 1rem;
+  pointer-events: none;
+}
+
+.custom-select::before {
+  border-left: var(--size) solid transparent;
+  border-right: var(--size) solid transparent;
+  border-bottom: var(--size) solid rgb(232, 72, 72);
+  top: 40%;
+}
+
+.custom-select::after {
+  border-left: var(--size) solid transparent;
+  border-right: var(--size) solid transparent;
+  border-top: var(--size) solid rgb(232, 72, 72);
+  top: 55%;
+}
+

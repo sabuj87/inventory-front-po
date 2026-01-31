@@ -1,0 +1,245 @@
+.router-link-active{
+
+    color: #FF7849 !important;
+}
+
+.auth-page{
+
+    background-image: url('/assets/img/prohrm_bg_little.png');
+    background-size: cover;
+    background-attachment: fixed;
+    min-height: 100vh;
+
+}
+.account-page{
+    height: 100% !important;
+}
+
+
+
+.account-page .main-wrapper .account-content .account-box .form-control {
+    background-color: transparent !important;
+}
+
+.account-page .main-wrapper .account-content .register{
+
+   width: 550px !important;
+
+    
+}
+.price-btn-outline{
+    border: 1px solid #2E2A77;color: #2E2A77; padding: 10px 20px;border-radius: 10px;margin-right: 10px;
+
+}
+
+.price-btn-fill{
+    background-color: #2E2A77;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    margin-right: 10px;
+}
+.color-secondary{
+    color: #FF7849 !important;
+}
+
+
+.error-input{
+    border: 1px solid #FF7849 !important;
+}
+.error-input::placeholder{
+    color: #FF7849 !important;
+}
+
+
+#loader-small {
+    text-align: center;
+  
+    display: none;
+  
+  
+  
+  }
+  
+  .loader-large {
+  
+    position: fixed;
+    left: 0px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+    z-index: 999999;
+    background-color: whitesmoke;
+  
+  
+  
+  
+  
+  
+  }
+  
+  .loading__dot_large {
+    animation: dot ease-in-out 1s infinite;
+    background-color: #FF7849;
+    display: inline-block;
+    height: 20px;
+    border-radius: 50%;
+    margin: 10px;
+    width: 20px;
+  }
+  
+  .loading__dot_large:nth-of-type(2) {
+    animation-delay: 0.2s;
+  }
+  
+  .loading__dot_large:nth-of-type(3) {
+    animation-delay: 0.3s;
+  }
+  
+  
+  
+  
+  
+  
+  .loading__dot_small {
+    animation: dot ease-in-out 1s infinite;
+    background-color: #FF7849;
+    display: inline-block;
+    height: 10px;
+    border-radius: 50%;
+    margin: 10px;
+    width: 10px;
+  }
+  
+  .loading__dot_small:nth-of-type(2) {
+    animation-delay: 0.2s;
+  }
+  
+  .loading__dot_small:nth-of-type(3) {
+    animation-delay: 0.3s;
+  }
+  
+  @keyframes dot {
+    0% {
+      background-color: #FF7849;
+      transform: scale(1);
+    }
+  
+    50% {
+      background-color: #2E2A77;
+      transform: scale(1.3);
+    }
+  
+    100% {
+      background-color: #FF7849;
+      transform: scale(1);
+    }
+  }
+
+
+  @keyframes animateFromBottom {
+    from {
+      transform: translate3d(0, 10px, 0);
+      opacity: 0
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1
+    }
+  }
+  
+  @keyframes animateToBottom {
+    from {
+      transform: translate3d(0, 0, 0);
+      opacity: 1
+    }
+    to {
+      transform: translate3d(0, 10px, 0);
+      opacity: 0
+    }
+  }
+
+  .animate-in{
+
+    animation: animateFromBottom 0.5s ;
+
+
+  }
+  .main-header{
+
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    margin-bottom: 40px;
+  }
+
+  .p-rela{
+
+    position: relative;
+  }
+
+  .p-center{
+    position: absolute;
+    top: 50%;
+    left: 54%;
+    transform: translate(-50%,-50%);
+    z-index: 999;
+  }
+
+
+.loader-company{
+  display: none;
+
+}
+
+.cprogress{
+  height: 2px;
+  position: absolute;
+  bottom:0;
+  left: 0;
+  right: 0;
+  background-color: #cbcbcb !important;
+  display: none;
+
+}
+
+.progress-stick{
+  height: 2px;
+  background-color: #2E2A77 !important;
+  width: 10%;
+}
+.dash-position-container{
+  display: flex;
+  justify-content: space-between;
+  
+}
+.dash-position-vacancy{
+  display: inline-block;
+  background-color: #FF7849;
+  padding: 5px;
+  margin: 5px;
+  width:  35px !important;
+  border-radius: 4px;
+  color: white;
+}
+
+.dash-position-requied{
+  background-color: #2E2A77;
+  display: inline-block;
+  width:  35px !important;
+
+
+  padding: 5px;
+  margin: 10px;
+
+  border-radius: 4px;
+  color: white;
+}
+.height-100{
+  height: 100% !important;
+}

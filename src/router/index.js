@@ -1,238 +1,202 @@
-import { createRouter, createWebHistory } from "vue-router";
-
-
+import { createRouter, createWebHistory } from 'vue-router'
+// User
 
 
 // Auth
-import LoginView from "@/components/auth/LoginView.vue";
-import RegisterView from "@/components/auth/RegisterView.vue"; // Import RegisterView
+import LoginView from '@/components/auth/LoginView.vue'
+import RegisterView from '@/components/auth/RegisterView.vue'
+import VerificationView from '@/components/auth/VerificationView.vue'
+
+//User
+// import HomeView from '@/components/HomeView.vue'
+
+// Partner
+
+import ApplicationListView from '@/components/partner/ApplicationListView'
+import DashboardView from '@/components/partner/DashboardView'
+import ProductPartnersView from '@/components/partner/ProductPartnersView.vue'
+import PartnerUserListView from '@/components/partner/PartnerUserListView.vue'
+import RoleView from '@/components/partner/RoleView.vue'
+import ProductCategoryView from '@/components/partner/ProductCategoryView.vue'
+import ProductBrandView from '@/components/partner/ProductBrandView.vue'
+import ProductsView from '@/components/partner/ProductsView.vue'
 
 
-// Pages
-
-import EmiView from "@/components/pages/EmiView.vue";
-import CreditScoreView from "@/components/pages/CreditScoreView.vue";
-import DashboardView from "@/components/pages/DashboardView.vue";
-import LoanApplication from "@/components/pages/LoanApplication.vue";
-import UserManagememtView from "@/components/pages/UserManagememtView.vue";
-import FeedbackView from "@/components/pages/FeedbackView.vue";
-
-import ProductManagementView from "@/components/pages/ProductManagementView.vue";
-
-import DeviceManagementView from "@/components/pages/DeviceManagementView.vue";
 
 
-//Credit User
 
 
 
 
 const routes = [
+  
 
- 
+
+   // Auth Route
+   {
+    path: '/',
+    name: 'login',
+    meta: { layout: "auth", login: true},
+    component: LoginView
+   },
+
+   {
+      path: '/register',
+      name: 'register',
+      meta: { layout: "auth"},
+      component: RegisterView
+     },
+
+     {
+      path: '/verification',
+      name: 'verification',
+      meta: { layout: "auth"},
+      component: VerificationView
+     },
+  
+  
+
+  // admin Route
   {
-    path: "/",
-    name: "login",
-    meta: { layout: "auth" },
-    component: LoginView,
-  },
- 
-  {
-    path: "/register",
-    name: "register",
-    meta: { layout: "auth" },
-    component: RegisterView, // Register route added
-  },
-
-
-  // BusinessAdmin
- 
-
-// pages
-
-  {
-    path: "/pages",
-    name: "pages",
-    meta: { layout: "pages", login: true },
+    path: '/partner',
+    name: 'partner',
+    meta: { layout: "partner"},
     children: [
-      {
-        path: "dashboard",
-        name: "dashboard",
-        component: DashboardView,
-      },
- 
-      {
-        path: "/loan_application",
-        name: "loan_application",
-        meta: {  loan_list_view: true },
-        component: LoanApplication,
-      },
+        {
+           path: 'dashboard',
+           name: 'dashboard',
+           component: DashboardView,
+        },
+   
+        {
+         path: 'applications',
+         name: 'applications',
+         component: ApplicationListView,
+        },
 
-      {
-        path: "emi",
-        name: "emi",
-        component: EmiView,
-      },
-      {
-        path: "credit_score",
-        name: "credit_score",
-        meta: {  csm: true },
-        component: CreditScoreView,
-      },
+        {
+         path: 'product-partners-list',
+         name: 'product-partners-list',
+         component: ProductPartnersView,
+        },
 
-      {
-        path: "feedback",
-        name: "feedback",
-        component: FeedbackView,
-      },
-      {
-        path: "user_management",
-        name: "user_management",
-        meta: {  user_management: true },
-        component: UserManagememtView,
-      },
+        {
+         path: 'partner-users-list',
+         name: 'partner-users-list',
+         component: PartnerUserListView,
+        },
 
-       {
-        path: "product_management",
-        name: "product_management",
-        meta: {  product_management: true },
-        component: ProductManagementView,
-      },
+        {
+         path: 'role-list',
+         name: 'role-list',
+         component: RoleView,
+        },
+
+        {
+         path: 'product-category',
+         name: 'product-category',
+         component: ProductCategoryView,
+        },
+
+        {
+         path: 'product-brand',
+         name: 'product-brand',
+         component: ProductBrandView,
+        },
 
        {
-        path: "device_management",
-        name: "device_management",
-        meta: {  delivery_management: true },
-        component: DeviceManagementView,
-      },
-
+         path: 'products',
+         name: 'products',
+         component: ProductsView,
+       },
+   
+   
+   
+   
+   
+   
+   
 
      
-    ],
+  
+
+     
+      
+
+      
+       
+    ]
   },
 
 
+  
 
-];
 
 
+]
 
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
-  routes,
-});
+  routes
+})
+
 
 router.beforeEach((to, from, next) => {
 
-  if (to.matched.some(record => record.meta.login)) {
+   if (to.matched.some(record => record.meta.login)) {
+ 
+     const user = JSON.parse(localStorage.getItem("user"));
+ 
+     if (user) {
+ 
+ 
+      if (user.user.roles[0] == "superadmin") {
 
-    var user = JSON.parse(localStorage.getItem("user"));
-
-
-
-    if (user) {
-
-
-      var permissions = JSON.parse(user.data.role.permissions);
-
-
-      if (to.matched.some(record => record.meta.loan_list_view)) {
+         next({ name: "dashboard" });        
 
 
+ 
 
-        if (permissions.loan_list_view) {
 
-          next();
 
-        }else{
+      }else if (user.user.roles[0] == "admin") {
 
-          next({ name: 'dashboard' });
-        }
+         next({ name: "dashboard" });        
 
 
 
 
+      }else{
+
+
+
+        next({ name: "employee-dashboard" });
       }
-
-     else if (to.matched.some(record => record.meta.csm)) {
-
-
-
-        if (permissions.csm) {
-
-          next();
-
-        }else{
-
-          next({ name: 'dashboard' });
-        }
-
-
-
-
-      }
-
-    else if (to.matched.some(record => record.meta.user_management)) {
-
-
-
-        if (permissions.user_management) {
-
-          next();
-
-        }else{
-
-          
-          next({ name: 'dashboard' });
-
-
-        }
-
-
-
-      }
-
-
-      next();
-
-
-
-
-
-
-
-
-    }else{
-
-
-      next({ name: 'login' });
-
-
-      
-    }
+ 
    
+ 
+     }
+     else {
+ 
+       next();
+ 
+ 
+ 
+     }
+   }
 
-  }else{
-
-    if(JSON.parse(localStorage.getItem("user"))){
-
-      next({ name: 'dashboard' });
-
-
-    }else{
-
-
-      next();
-
-
-
-    }
-
-  }
-
-
-
-});
-
-
-export default router;
+ 
+   else {
+     next()
+ 
+ 
+ 
+   }
+ 
+ 
+ 
+ 
+ });
+ 
+ 
+export default router

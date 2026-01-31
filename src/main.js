@@ -1,20 +1,17 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
-import JsonExcel from "vue-json-excel3";
-
-
 import './other/interceptor'
+import CKEditor from '@ckeditor/ckeditor5-vue';
+
 
 
 window.$ = window.jQuery = require('jquery');
 const app = createApp(App)
 
 app.use(router)
+app.use(CKEditor)
 app.component()
-app.component("downloadExcel", JsonExcel);
-
-
 app.mount('#app')
 
 
