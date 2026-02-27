@@ -23,11 +23,6 @@ import ProductsView from '@/components/partner/ProductsView.vue'
 
 
 
-
-
-
-
-
 const routes = [
   
 
@@ -36,7 +31,7 @@ const routes = [
    {
     path: '/',
     name: 'login',
-    meta: { layout: "auth", login: true},
+    meta: { layout: "auth"},
     component: LoginView
    },
 
@@ -60,17 +55,19 @@ const routes = [
   {
     path: '/partner',
     name: 'partner',
-    meta: { layout: "partner"},
+    meta: { layout: "partner", login: true },
     children: [
         {
            path: 'dashboard',
            name: 'dashboard',
+           meta: { partner_dashboard: true },
            component: DashboardView,
         },
    
         {
          path: 'applications',
          name: 'applications',
+         meta: { partner_applications: true },
          component: ApplicationListView,
         },
 
@@ -79,10 +76,12 @@ const routes = [
          name: 'product-partners-list',
          component: ProductPartnersView,
         },
+        
 
         {
          path: 'partner-users-list',
          name: 'partner-users-list',
+         meta: { partner_partner_users_list: true },
          component: PartnerUserListView,
         },
 
@@ -107,6 +106,7 @@ const routes = [
        {
          path: 'products',
          name: 'products',
+         meta: { partner_products: true },
          component: ProductsView,
        },
    
@@ -148,39 +148,78 @@ router.beforeEach((to, from, next) => {
      const user = JSON.parse(localStorage.getItem("user"));
  
      if (user) {
+
+       var permissions = JSON.parse(user.data.role.permissions);
+
+       if (to.matched.some(record => record.meta.partner_dashboard)) {
+
+          if (permissions.partner.dashboard){
+            next();
+
+
+          }
+
+
+              
+
+       }
+
+
+
+       if (to.matched.some(record => record.meta.partner_applications)) {
+
+          if (permissions.partner.applications){
+            next();
+
+
+          }
+
+
+              
+
+       }
+
+
+
+        if (to.matched.some(record => record.meta.partner_partner_users_list)) {
+
+          if (permissions.partner.user_management){
+            next();
+
+          }
+
+
+              
+
+       }
+
+       if (to.matched.some(record => record.meta.partner_products)) {
+
+          if (permissions.partner.products){
+            next();
+
+          }
+
+
+              
+
+       }
+
+
+
+
+
+
+        // next();
  
+
+      
  
-      if (user.user.roles[0] == "superadmin") {
-
-         next({ name: "dashboard" });        
-
-
- 
-
-
-
-      }else if (user.user.roles[0] == "admin") {
-
-         next({ name: "dashboard" });        
-
-
-
-
-      }else{
-
-
-
-        next({ name: "employee-dashboard" });
-      }
- 
-   
  
      }
      else {
  
-       next();
- 
- 
+       next({ name: "login" });
  
      }
    }

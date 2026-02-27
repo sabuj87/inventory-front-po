@@ -14,41 +14,12 @@
         <a class="nav-link" id="pushbtn" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
       </li>
 
-      <div class="dropdown">
-  <button class="btn  dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-    Customers
-  </button>
-  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-    <li>  <router-link class="dropdown-item" :to="{ name: 'dashboard' }">
-            Dashboard
-          </router-link></li>
-    
-
-
-
-        
-  </ul>
-</div>
-     
-  <div class="dropdown">
-  <button class="btn  dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-    Applications
-  </button>
-  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-    <li> <router-link class="dropdown-item" :to="{ name: 'dashboard' }">
-            Emoloyee Attendance
-          </router-link>
-     </li>
   
-  </ul>
-</div>
      
+ 
      
 
-     
-      <li class="nav-item d-none d-sm-inline-block">
-        <a href="#" class="nav-link">Help</a>
-      </li>
+    
      
    
     </ul>

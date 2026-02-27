@@ -108,6 +108,29 @@
           </li>
 
           <li  class="nav-item">
+            <a v-if="permission.user_management" href="#" class="nav-link">
+              <i  class="icon icon-payroll nav-icon primary_color  mr-2"></i>
+
+              <p>
+                Partner User
+                <i class="fas fa-angle-left right menuicon"></i>
+              </p>
+            </a>
+            <ul v-if="permission.user_management" class="nav nav-treeview">
+       
+              <li class="nav-item">
+                <router-link
+                  class="nav-link"
+                  :to="{ name: 'partner-users-list' }"
+                >
+                  <i class="far fa-circle nav-icon fs80 ml-3 sc"></i>Partner User
+                </router-link>
+              </li>
+           
+            </ul>
+          </li>
+
+           <li  class="nav-item">
             <a v-if="permission.delivery" href="#" class="nav-link">
               <i  class="icon icon-payroll nav-icon primary_color  mr-2"></i>
 

@@ -423,7 +423,12 @@ export default {
                 application.customer.personal_information
               ).name;
 
-              var workflow = JSON.parse(application.workflow);
+               var updated_date = "N/A";
+              var mobile = application.customer.phone;
+
+              if(application.workflow!=null) {
+
+                 var workflow = JSON.parse(application.workflow);
 
               var workflow_tcs = workflow.find(
                 (x) => x.activity == "TCSA Disbursed"
@@ -431,7 +436,6 @@ export default {
 
               var tcsa_time = workflow_tcs.time;
 
-              var mobile = application.customer.phone;
 
               var splited = tcsa_time.split("T");
 
@@ -443,8 +447,12 @@ export default {
               var month = format_date[1];
               var day = format_date[2];
 
-              var updated_date = day + "-" + month + "-" + year;
+               updated_date = day + "-" + month + "-" + year;
 
+
+              }
+
+            
               var device_name = JSON.parse(application.product_info).phone_name;
 
               var device_collection = ""

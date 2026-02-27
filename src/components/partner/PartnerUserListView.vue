@@ -9,13 +9,9 @@
             <h3>{{ title }}</h3>
             <nav aria-label="breadcrumb">
               <ol class="breadcrumb">
-                <li class="breadcrumb-item">
-                    <router-link :to="{ name: 'dashboard' }">
-                  <a href="dashboard">Dashboard</a>
-                   </router-link>
-                </li>
+               
                 <li class="breadcrumb-item active" aria-current="page">
-                  Holidays
+                  Partner Users
                 </li>
               </ol>
             </nav>
@@ -33,7 +29,7 @@
                 <input
                   type="text"
                   class="form-control"
-                  placeholder="Holiday Name"
+                  placeholder="Partner User Name"
                 />
               </div>
             </div>
@@ -42,7 +38,7 @@
                 <input
                   type="text"
                   class="form-control"
-                  placeholder="Holiday Date"
+                  placeholder="DMS ID"
                 />
               </div>
             </div>
@@ -79,20 +75,24 @@
 
       <div class="row">
         <div class="col-md-12">
-          <DataTable :data="partner_users" class="table table-striped custom-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Partner</th>
-                <th>DMS ID</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Org Name</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </DataTable>
+         <table id="partnersTable" class="display table table-striped custom-table" style="width:100%">
+      <thead>
+        <tr>
+          <th>DMS ID</th>
+          <th>Name</th>
+          <th>Partner</th>
+          <th>Email</th>
+          <th>Dealer ID</th>
+          <th>Store Name</th>
+          <th>Action</th>
+
+
+
+
+            
+        </tr>
+      </thead>
+    </table>
         </div>
       </div>
     </div>
@@ -143,7 +143,7 @@
                <div class="col-md-6">
                   <div class="form-group">
                     <label class="col-form-label"
-                      >Email<span class="text-danger">*</span></label
+                      >Email</label
                     >
                     <input
                       type="email"
@@ -171,13 +171,13 @@
                     >
                     <input
                       type="text"
-                      @input="errors.org_name = null"
-                      v-model="org_name"
+                      @input="errors.dms_org_name = null"
+                      v-model="dms_org_name"
                       class="form-control"
                     />
                     
-                    <p class="text-danger mt-1" v-if="errors.org_name">
-                      {{ errors.org_name[0] }}
+                    <p class="text-danger mt-1" v-if="errors.dms_org_name">
+                      {{ errors.dms_org_name[0] }}
                     </p>
 
 
@@ -188,20 +188,6 @@
 
                 </div>
 
-                <div class="col-md-6">
-
-                   <label class="col-form-label"
-                      >Partner<span class="text-danger">*</span></label
-                    >
-                <div   class="form-group mb0 ">
-                  <select v-model="partner_uuid" class="form-control form-select">
-                    <option disabled value="">Select partner</option>
-                    <option v-for="partner in partners" :key="partner.uuid" :value="partner.uuid" >{{ partner.partner_name }}</option>
-           
-                  </select>
-            
-                </div>
-              </div>
 
               <div class="col-md-6">
 
@@ -209,14 +195,19 @@
                       >District<span class="text-danger">*</span></label
                     >
                 <div class="form-group mb0 ">
-                  <select v-model="district" class="form-control form-select">
-                    <option disabled >Select District</option>
-                    <option value="Dhaka" >Dhaka</option>
+                  <select v-model="dms_district" class="form-control form-select">
+                    <option disabled  value="">Select District</option>
+                    <option v-for="district in dist_infos" :key="district" :value="district.dist_name" >{{ district.dist_name }}</option>
 
 
 
               
                   </select>
+
+                       <p class="text-danger mt-1" v-if="errors.dms_district">
+                      {{ errors.dms_district[0] }}
+                    </p>
+            
             
                 </div>
               </div>
@@ -229,7 +220,7 @@
                 <div class="form-group mb0 ">
                   <select  @change="errors.role_id=''"  v-model="role_id" class="form-control form-select">
                     <option disabled value="" >Select Role</option>
-                    <option v-for="role in roles" :key="role.id" :value="role.id" >{{ role.name }}</option>
+                    <option  v-for="role in roles" :key="role.id" :value="role.id"  >{{ role.name }}</option>
                   </select>
             
                 </div>
@@ -249,13 +240,13 @@
                     >
                     <input
                       type="text"
-                      @input="errors.phone = null"
-                      v-model="phone"
+                      @input="errors.dms_phone = null"
+                      v-model="dms_phone"
                       class="form-control"
                     />
                     
-                    <p class="text-danger mt-1" v-if="errors.phone">
-                      {{ errors.phone[0] }}
+                    <p class="text-danger mt-1" v-if="errors.dms_phone">
+                      {{ errors.dms_phone[0] }}
                     </p>
 
 
@@ -273,7 +264,7 @@
                     >
                     <input
                       type="text"
-                      @input="errors.unique_id = null"
+                      @input="errors.dms_id = null"
                       v-model="dms_id"
                       class="form-control"
                     />
@@ -290,21 +281,62 @@
 
                 </div>
 
+                 <div class="col-md-6">
 
-                     <div class="col-md-6">
+                   <label class="col-form-label"
+                      >Bank Name<span class="text-danger">*</span></label
+                    >
+                <div   class="form-group mb0 ">
+                  <select @change="getBranchlist($event.target.value)" v-model="selected_bank_name" class="form-control form-select">
+                    <option disabled value="" >Select bank</option>
+                    <option v-for="bank_info in bank_infos" :key="bank_info" :value="bank_info.bank_name" >{{ bank_info.bank_name }}</option>
+           
+                  </select>
+
+
+                      <p class="text-danger mt-1" v-if="errors.dms_bank_name">
+                      {{ errors.dms_bank_name[0] }}
+                    </p>
+            
+                </div>
+              </div>
+
+               <div class="col-md-6">
+
+                   <label class="col-form-label"
+                      >Branch Name<span class="text-danger">*</span></label
+                    >
+                <div   class="form-group mb0 ">
+                  <select  @change="showRoutigNumber" v-model="selected_branch" class="form-control form-select">
+                    <option disabled value="" >Select Branch</option>
+                    <option v-for="branch_info in branch_infos" :key="branch_info" :value="branch_info" >{{ branch_info.branch_name }}</option>
+           
+                  </select>
+
+
+                      <p class="text-danger mt-1" v-if="errors.dms_bank_branch">
+                      {{ errors.dms_bank_branch[0] }}
+                    </p>
+            
+                </div>
+              </div>
+
+
+
+                       <div class="col-md-6">
                   <div class="form-group">
                     <label class="col-form-label"
-                      >Bank Account Number<span class="text-danger">*</span></label
+                      >Bank Account Title<span class="text-danger">*</span></label
                     >
                     <input
                       type="text"
-                      @input="errors.bank_account = null"
-                      v-model="bank_account"
+                      @input="errors.dms_bank_account_title = null"
+                      v-model="dms_bank_account_title"
                       class="form-control"
                     />
                     
-                    <p class="text-danger mt-1" v-if="errors.bank_account">
-                      {{ errors.bank_account[0] }}
+                    <p class="text-danger mt-1" v-if="errors.dms_bank_account_title">
+                      {{ errors.dms_bank_account_title[0] }}
                     </p>
 
 
@@ -319,17 +351,17 @@
                     <div class="col-md-6">
                   <div class="form-group">
                     <label class="col-form-label"
-                      >Bank Account Branch<span class="text-danger">*</span></label
+                      >Bank Account Number<span class="text-danger">*</span></label
                     >
                     <input
-                      type="text"
-                      @input="errors.bank_account_branch = null"
-                      v-model="bank_account_branch"
+                      type="number"
+                      @input="errors.dms_bank_account = null"
+                      v-model="dms_bank_account"
                       class="form-control"
                     />
                     
-                    <p class="text-danger mt-1" v-if="errors.bank_account_branch">
-                      {{ errors.bank_account_branch[0] }}
+                    <p class="text-danger mt-1" v-if="errors.dms_bank_account">
+                      {{ errors.dms_bank_account[0] }}
                     </p>
 
 
@@ -341,6 +373,8 @@
                 </div>
 
 
+        
+
 
                  <div class="col-md-12">
                   <div class="form-group">
@@ -349,13 +383,13 @@
                     >
                     <input
                       type="text"
-                      @input="errors.address = null"
-                      v-model="address"
+                      @input="errors.dms_address = null"
+                      v-model="dms_address"
                       class="form-control"
                     />
                     
-                    <p class="text-danger mt-1" v-if="errors.address">
-                      {{ errors.address[0] }}
+                    <p class="text-danger mt-1" v-if="errors.dms_address">
+                      {{ errors.dms_address[0] }}
                     </p>
 
 
@@ -373,13 +407,13 @@
                     >
                     <input
                       type="text"
-                      @input="errors.remark = null"
-                      v-model="remark"
+                      @input="errors.dms_remark = null"
+                      v-model="dms_remark"
                       class="form-control"
                     />
                     
-                    <p class="text-danger mt-1" v-if="errors.remark">
-                      {{ errors.remark[0] }}
+                    <p class="text-danger mt-1" v-if="errors.dms_remark">
+                      {{ errors.dms_remark[0] }}
                     </p>
 
 
@@ -444,10 +478,10 @@
 
     <!-- Edit Client Modal -->
     <div id="editModal" class="modal custom-modal fade" role="dialog">
-      <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+       <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Update {{ title }}</h5>
+            <h5 class="modal-title">Edit {{ title }}</h5>
             <button
               type="button"
               class="close"
@@ -460,51 +494,197 @@
           <div class="modal-body">
             <form>
               <div class="row">
-                <div class="col-md-6">
+                <div class="col-md-12">
                   <div class="form-group">
                     <label class="col-form-label"
-                      >Date<span class="text-danger">*</span></label
+                      >Full Name<span class="text-danger">*</span></label
                     >
                     <input
-                      type="date"
-                      @input="errors.date = null"
-                      v-model="holiday.date"
-                      class="form-control"
-                    />
-                    <p class="text-danger mt-1" v-if="errors.date">
-                      {{ errors.date[0] }}
-                    </p>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="col-form-label">Holiday name</label>
-                    <input
                       type="text"
-                      @input="errors.holiday_name = null"
-                      v-model="holiday.holiday_name"
+                      @input="errors.name = null"
+                      v-model="dms.dms_name"
                       class="form-control"
                     />
-                    <p class="text-danger mt-1" v-if="errors.holiday_name">
-                      {{ errors.holiday_name[0] }}
+                    
+                    <p class="text-danger mt-1" v-if="errors.name">
+                      {{ errors.name[0] }}
                     </p>
+
+
                   </div>
+
+
+                   
+
                 </div>
+
+            
+
+                 
+             
+            
+
+              
+ 
+
+
+              
+
+
                 <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="col-form-label">Work Rate (ex:10%)</label>
-                    <input
-                      type="text"
-                      @input="errors.rate = null"
-                      v-model="holiday.rate"
-                      class="form-control"
-                    />
-                    <p class="text-danger mt-1" v-if="errors.rate">
-                      {{ errors.rate[0] }}
+
+                   <label class="col-form-label"
+                      >Bank Name<span class="text-danger">*</span></label
+                    >
+                <div   class="form-group mb0 ">
+                  <select @change="getBranchlist($event.target.value)" v-model="dms.dms_bank_name" class="form-control form-select">
+                    <option disabled value="" >Select bank</option>
+                    <option v-for="bank_info in bank_infos" :key="bank_info" :value="bank_info.bank_name" >{{ bank_info.bank_name }}</option>
+           
+                  </select>
+
+
+                      <p class="text-danger mt-1" v-if="errors.dms_bank_name">
+                      {{ errors.dms_bank_name[0] }}
                     </p>
-                  </div>
+            
                 </div>
               </div>
+
+               <div class="col-md-6">
+
+                   <label class="col-form-label"
+                      >Branch Name<span class="text-danger">*</span></label
+                    >
+                <div   class="form-group mb0 ">
+                  <select  @change="changeRoutigNumber($event.target.value)" v-model="dms.dms_bank_branch" class="form-control form-select">
+                    <option disabled value="" >Select Branch</option>
+                    <option v-for="branch_info in branch_infos" :key="branch_info" :value="branch_info.branch_name" >{{ branch_info.branch_name }}</option>
+           
+                  </select>
+
+
+                      <p class="text-danger mt-1" v-if="errors.dms_bank_branch">
+                      {{ errors.dms_bank_branch[0] }}
+                    </p>
+            
+                </div>
+              </div>
+
+
+
+                       <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="col-form-label"
+                      >Bank Account Title<span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      @input="errors.dms_bank_account_title = null"
+                      v-model="dms.dms_bank_account_title"
+                      class="form-control"
+                    />
+                    
+                    <p class="text-danger mt-1" v-if="errors.dms_bank_account_title">
+                      {{ errors.dms_bank_account_title[0] }}
+                    </p>
+
+
+                  </div>
+
+
+                   
+
+                </div>
+
+
+                    <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="col-form-label"
+                      >Bank Account Number<span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="number"
+                      @input="errors.dms_bank_account = null"
+                      v-model="dms.dms_bank_account"
+                      class="form-control"
+                    />
+                    
+                    <p class="text-danger mt-1" v-if="errors.dms_bank_account">
+                      {{ errors.dms_bank_account[0] }}
+                    </p>
+
+
+                  </div>
+
+
+                   
+
+                </div>
+
+
+        
+
+
+             
+
+                  <div class="col-md-12">
+                  <div class="form-group">
+                    <label class="col-form-label"
+                      >Remark<span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      @input="errors.dms_remark = null"
+                      v-model="dms.dms_remark"
+                      class="form-control"
+                    />
+                    
+                    <p class="text-danger mt-1" v-if="errors.dms_remark">
+                      {{ errors.dms_remark[0] }}
+                    </p>
+
+
+                  </div>
+
+
+                   
+
+                </div>
+
+
+                  
+ 
+
+
+
+ 
+
+
+
+              
+                <!-- <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="col-form-label">Icon</label>
+                    <input
+                    
+                      type="file"
+                      @change="handleFileUpload"
+                      @input="errors.brand_icon = null"
+                      class="form-control "
+                    />
+                    <p class="text-danger mt-1" v-if="errors.brand_icon">
+                      {{ errors.brand_icon[0] }}
+                    </p>
+
+                     <img :src="brand_icon" alt="" style="height: 100x; width: 100px;" />
+
+                     <i @click.prevent="brand_icon=''" v-if="brand_icon" class='fas fa-trash-alt'></i>
+
+                  </div>
+                </div> -->
+              </div>
+
               <div class="submit-section">
                 <button
                   class="btn btn-primary cancel-btn"
@@ -513,11 +693,8 @@
                 >
                   Cancel
                 </button>
-                <button
-                  @click.prevent="update"
-                  class="btn btn-primary submit-btn"
-                >
-                  Submit
+                <button @click.prevent="update" class="btn btn-primary submit-btn">
+                  Update
                 </button>
               </div>
             </form>
@@ -579,15 +756,34 @@ import  $ from "jquery";
 DataTable.use(DataTablesCore);
 
 export default {
-  components: { DataTable },
   data() {
     return {
-      title: "Delivery",
+      title: "Partner's User",
       errors: {},
       holidays: [],
       partners: [],
       brands: [],
       partner_users: [],
+
+      selected_bank_name: "",
+      selected_branch: {},
+      selected_branch_name: {},
+
+       selected_routing_number: "",
+
+      token : JSON.parse(localStorage.getItem("user")).data.token,
+
+
+       branch_infos: "",
+
+       dist_infos: "",
+
+       dms_district: "",
+
+       dms :{},
+
+
+
       department: {},
       uuid: "",
       holiday: {}, 
@@ -603,7 +799,7 @@ export default {
   methods: {
     list() {
       axios
-        .get("/admin/user")
+        .get("/partner/user/by_partner/"+this.partner_uuid)
         .then((response) => {
           if (response) {
             const partner_users = response.data.data;
@@ -611,18 +807,18 @@ export default {
 
             partner_users.forEach((partner_user) => {
               const uuid = partner_user.uuid; // Make sure the UUID is correctly retrieved here
-              const name = partner_user.name;
-              const partner = partner_user?.dms?.partner?.partner_name ?? null;
-              const dms_id = partner_user.dms.dms_id;
-              const email = partner_user.email;
               const phone = partner_user.phone;
+              const name = partner_user.dms.dms_name;
+              const partner = partner_user?.dms?.partner?.partner_name ?? null;
+              const email = partner_user.dms.dms_email;
+              const dms_id = partner_user.dms.dms_id;
               const org_name = partner_user.dms.dms_org_name;
            
                 const action = `<a href='#' onclick='edit("${uuid}")' data-bs-toggle='modal' data-bs-target='#editModal'><i class='fas fa-pen'></i></a> 
-                 <a href='#' onclick='deletePopUp("${uuid}")' data-bs-toggle='modal' data-bs-target='#deleteModal'><i class='ms-3 far fa-trash-alt'></i></a>`;
+                 `;
      
 
-              this.partner_users.push([ name, partner, dms_id, email, phone, org_name, action]);
+              this.partner_users.push([ phone,name, partner, email, dms_id,   org_name, action]);
             });
           }
         })
@@ -644,40 +840,49 @@ export default {
     add() {
 
       axios
-          .post("admin/user", {
+          .post("partner/user", {
             name: this.name,
             user_name: this.user_name,
             dms_id: this.dms_id,
             type : "partner",
             email: this.email,
-            dms_district: this.district,
-            dms_remark: this.remark,
-            dms_address: this.address,
+            dms_district: this.dms_district,
+            dms_remark: this.dms_remark,
+            dms_address: this.dms_address,
             partner_uuid: this.partner_uuid,
-            dms_bank_account: this.bank_account,
-            dms_bank_branch: this.bank_account_branch,
-            dms_org_name: this.org_name,
-            dms_phone: this.phone,
+            dms_bank_name : this.selected_bank_name,
+            dms_bank_account: this.dms_bank_account,
+            dms_bank_branch: this.selected_branch_name,
+            dms_bank_routing_no: this.selected_routing_number,
+            dms_bank_account_title: this.dms_bank_account_title,
+            dms_org_name: this.dms_org_name,
+            dms_phone: this.dms_phone,
             role_id: this.role_id,
             password: "erd1234",
           })
           .then((response) => {
             if (response) {
 
-              
+
+
+
 
               this.name = "";
               this.user_name = "";
               this.dms_id = "";
               this.email = "";
-              this.phone = "";
+              this.dms_district = "";
+              this.dms_remark = "";
+              this.dms_address = "";
+              this.dms_bank_account = "";
+              this.dms_bank_branch = "";
+              this.dms_org_name = "";
+              this.dms_phone = "";
               this.role_id = "";
-              this.district = "";
-              this.remark = "";
-              this.address = "";
-              this.bank_account = "";
-              this.bank_account_branch = "";
-              this.org_name = "";
+
+              
+
+              
               
               this.list();
 
@@ -690,27 +895,11 @@ export default {
 
     
     },
-    update() {
-      axios
-        .put("/admin/holidays/" + this.holiday.uuid, {
-          date: this.holiday.date,
-          holiday_name: this.holiday.holiday_name,
-          rate: this.holiday.rate,
-        })
-        .then((response) => {
-          if (response) {
-            this.list();
-            $("#editModal .close").click();
-          }
-        })
-        .catch((error) => {
-          this.errors = error.response.data.errors;
-        });
-    },
+  
 
      getroles() {
       axios
-        .get("admin/role")
+        .get("partner/role")
         .then((response) => {
           if (response) {
             this.roles = response.data.data;
@@ -724,7 +913,7 @@ export default {
 
       getPartners() {
       axios
-        .get("/admin/partner")
+        .get("/partner/partner")
         .then((response) => {
           if (response) {
             this.partners = response.data.data;
@@ -735,6 +924,131 @@ export default {
           console.log(error);
         });
     },
+
+
+
+    getBanklist() {
+      axios
+        .get("/partner/bank_info")
+        .then((response) => {
+          if (response) {
+            this.bank_infos = response.data.data;
+           
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+
+
+
+    list2(){
+
+
+    $('#partnersTable').DataTable({
+    destroy: true,
+    processing: true,
+    serverSide: true,
+    ajax: {
+        url: 'https://erin-device-core-development.ghashful.com/api/v1/core/partner/user',
+        type: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + this.token
+    },
+    },
+    columns: [
+        { data: 'dms.dms_id' },
+        { data: 'dms.dms_name' },
+        { data: 'dms.partner.partner_name' },
+        { data: 'dms.dms_email' },
+        { data: 'dms.dms_id' },
+        { data: 'dms.dms_org_name' },
+        
+
+        {
+    data: 'uuid',
+    render: function(data) {
+        return `
+            <a href="#" 
+               onclick="edit('${data}')" 
+               data-bs-toggle="modal" 
+               data-bs-target="#editModal">
+               <i class="fas fa-pen"></i>
+            </a>
+        `;
+    }
+}
+
+
+       
+    ]
+  });
+
+
+
+
+    },
+  
+
+
+
+
+      getDistlist() {
+      axios
+        .get("/partner/dist_info")
+        .then((response) => {
+          if (response) {
+            this.dist_infos = response.data.data;
+           
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+
+    showRoutigNumber(){
+
+      this.selected_routing_number = this.selected_branch.routing_no
+      this.selected_branch_name = this.selected_branch.branch_name
+
+
+   
+      
+    },
+
+    changeRoutigNumber(brnach_name){
+
+
+      this.selected_routing_number = this.branch_infos.find(b => b.branch_name === brnach_name)?.routing_no || null;
+      this.selected_branch_name = brnach_name;
+     
+
+
+   
+      
+    },
+
+
+
+    getBranchlist(bank_name) {
+
+      
+      axios
+        .post("/partner/bank_info_branch", { bank_name: bank_name })
+        .then((response) => {
+          if (response) {
+            this.branch_infos = response.data.data;
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+
+   
+
 
     delete_single() {
       axios
@@ -751,31 +1065,73 @@ export default {
     },
     edit(uuid) {
       axios
-        .get("/admin/holidays/" + uuid)
+        .get("/partner/user/" + uuid)
         .then((response) => {
           if (response) {
-            this.holiday = response.data.data;
+            this.dms = response.data.data.dms;
+            this.getBranchlist(this.dms.dms_bank_name);
+            this.selected_branch_name = this.dms.dms_bank_branch;
+            this.selected_routing_number = this.dms.dms_bank_routing_no;
 
-            this.date = this.holiday.date;
-            this.holiday_name = this.holiday.holiday_name;
-            this.rate = this.holiday.rate;
+
+
           }
         })
         .catch((error) => {
           console.log(error);
         });
     },
+
+     update() {  
+      axios
+        .put("/partner/user/" + this.dms.uuid, {
+          dms_name: this.dms.dms_name,
+          dms_bank_name : this.dms.dms_bank_name,
+          dms_bank_account: this.dms.dms_bank_account,
+          dms_bank_branch: this.selected_branch_name,
+          dms_bank_routing_no: this.selected_routing_number,
+          dms_bank_account_title: this.dms.dms_bank_account_title,
+          dms_remark: this.dms.dms_remark,
+
+
+
+      })
+        .then((response) => {
+          if (response) {
+            this.list2();
+            $("#editModal .close").click();
+
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+
+
     deletePopUp(uuid) {
       this.uuid = uuid;
     },
   },
   mounted() {
+
+     if(JSON.parse(localStorage.getItem("user"))){
+
+        this.partner_uuid=JSON.parse(localStorage.getItem("user")).data.more.partner_uuid
+            
+
+      }
     // this.name = JSON.parse(localStorage.getItem("user")).user.name;
     window.edit = this.edit;
     this.getroles();
+    this.getBanklist();
+    this.getDistlist();
     window.deletePopUp = this.deletePopUp;
     this.getPartners();
-    this.list();
+    this.list2();
+
+    
+
 },
 };
 </script>
