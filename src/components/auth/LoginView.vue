@@ -12,24 +12,24 @@
       </div>
 
       <div style="margin-top: 10%;" class="account-content ">
-        <h2  class="account-title text-center">Welcome to eRin Device !</h2>
+        <h2  class="account-title text-center">Welcome to Inventory</h2>
 
         <div class="container">
 
           <div class="account-box mt-5">
             <div class="account-wrapper">
-              <p class="account-subtitle">Access to Partner Dashboard</p>
+              <p class="account-subtitle">Access to Owner Dashboard</p>
 
               <!-- Account Form -->
               <form>
                 <div class="form-group">
-                  <label>Phone Number</label>
+                  <label>Email</label>
                   <input
-                    id="phone"
-                    v-model="phone"
-                    type="number"
+                    id="email"
+                    v-model="email"
+                    type="email"
                     class="form-control"
-                    placeholder="Enter phone number"
+                    placeholder="Enter email"
                   />
 
                 </div>
@@ -108,15 +108,17 @@ export default {
   name: "LoginView",
 
   data() {
-    return {};
+    return {
+      email: '',
+      password: ''
+    };
   },
 
   methods: {
     login() {
       var validator = new Validator();
       var error = validator.validated([
-        { field: "phone", value: this.phone, type: "required" }, 
-
+        { field: "email", value: this.email, type: "required|email" }, 
         {
           field: "password",
           value: this.password,
@@ -134,76 +136,33 @@ export default {
        loader.style.display = "block";
     
         axios
-          .post("auth/login", {
-            auth_type: "phone",
-            phone: this.phone,
+          .post("/auth/login", {
+            auth_type: "email",
+            email: this.email,
             password: this.password,
           })
           .then((response) => {
-
-            if (response.data.data.type == "partner"){
-
-                   localStorage.setItem("user", JSON.stringify(response.data));
-
-
-                  var permissions=JSON.parse(localStorage.getItem("user")).data.role.permissions
-
-                  var permission = JSON.parse(permissions).partner;
-
-
-                  if( permission.dashboard){
-
-                 this.$router
+            loader.style.display = "none";
+            
+            // Save user data to localStorage
+            localStorage.setItem("user", JSON.stringify(response.data));
+            
+            // Check if user role is "Super admin"
+            if (response.data.data.role.name === "Super Admin") {
+              this.$router
                 .push({ name: "dashboard" })
                 .then(() => {
-                  // window.location.reload();
+                  // Successfully navigated to dashboard
                 })
                 .catch((error) => {
                   console.error(error);
                 });
-
-
-
-
-                }
-
-
-                 else if( permission.applications){
-
-                 this.$router
-                .push({ name: "applications" })
-                .then(() => {
-                  // window.location.reload();
-                })
-                .catch((error) => {
-                  console.error(error);
-                });
-
-
-
-
-
-                  }
-
-
-
-
-
-
-
-           
-            }else{
-
+            } else {
+              // Handle other user types or show error
               $("#email").addClass('error-input')
               $("#email").val("")
-
               $("#email").attr("placeholder", "You are not allowed to login");
-
             }
-
-
-
-           
           })
           .catch((error) => {
 
@@ -217,16 +176,12 @@ export default {
             if (error.response.data.errors.password) {
               $("#password").addClass('error-input')
               $("#password").val("")
-
               $("#password").attr("placeholder", error.response.data.errors.password[0]);
-              
             }
-
 
             if (error.response.data.errors.email) {
               $("#email").addClass('error-input')
               $("#email").val("")
-
               $("#email").attr("placeholder", error.response.data.errors.email[0]);
             }
           });

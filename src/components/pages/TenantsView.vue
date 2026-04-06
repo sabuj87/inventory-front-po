@@ -6,7 +6,7 @@
       <div class="row">
         <div class="col-md-12">
           <div class="page-head-box">
-            <h3>{{ title }}</h3>
+            <h3>Tenants</h3>
             <nav aria-label="breadcrumb">
               <ol class="breadcrumb">
                 <li class="breadcrumb-item">
@@ -15,7 +15,7 @@
                    </router-link>
                 </li>
                 <li class="breadcrumb-item active" aria-current="page">
-                  Holidays
+                  Tenants
                 </li>
               </ol>
             </nav>
@@ -33,7 +33,7 @@
                 <input
                   type="text"
                   class="form-control"
-                  placeholder="Holiday Name"
+                  placeholder="Tenant Name"
                 />
               </div>
             </div>
@@ -42,7 +42,7 @@
                 <input
                   type="text"
                   class="form-control"
-                  placeholder="Holiday Date"
+                  placeholder="Tenant Email"
                 />
               </div>
             </div>
@@ -68,7 +68,7 @@
               class="btn btn-success btn-add-emp"
               data-bs-toggle="modal"
               data-bs-target="#addModal"
-              ><i class="fas fa-plus"></i> Add {{ title }}</a
+              ><i class="fas fa-plus"></i> Add Tenant</a
             >
           </div>
         </div>
@@ -79,11 +79,17 @@
 
       <div class="row">
         <div class="col-md-12">
-          <DataTable :data="categories" class="table table-striped custom-table">
+          <DataTable 
+          :data="categories" 
+          :options="dataTableOptions"
+          class="table table-striped custom-table"
+          ref="dataTable">
             <thead>
               <tr>
-                <th>Category Name</th>
-                <th>Category Icon</th>
+                <th>Tenant Name</th>
+                <th>Subdomain</th>
+                <th>Database</th>
+                <th>Status</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -99,7 +105,7 @@
       <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Add {{ title }}</h5>
+            <h5 class="modal-title">Add Tenant</h5>
             <button
               type="button"
               class="close"
@@ -115,7 +121,7 @@
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="col-form-label"
-                      >Ctegory Name<span class="text-danger">*</span></label
+                      >Tenant Name<span class="text-danger">*</span></label
                     >
                 
                         <input
@@ -123,57 +129,54 @@
                       @input="errors.name = null"
                       v-model="name"
                       class="form-control"
+                      placeholder="Enter tenant name"
                     />
 
-
-                   
-                    
                     <p class="text-danger mt-1" v-if="errors.name">
                       {{ errors.name[0] }}
                     </p>
-
-
                   </div>
-
-
-                   
-
                 </div>
               
                 <div class="col-md-6">
                   <div class="form-group">
-                    <label class="col-form-label">Icon</label>
-
-
-                        <div style="height: 43px; background-color: #e9ecef;padding: 3px 3px;border-radius: 3px;" class="file-wraper">
-                   
-                                        <div style="height: 43px; background-color: #e9ecef;padding: 3px 3px;border-radius: 3px;" class="file-wraper">
-
-                                          
-                                           <input
-                      type="file"
-                      @change="handleFileUpload"
-                      @input="errors.category_icon = null"
-                      class="form-control "
+                    <label class="col-form-label"
+                      >Database<span class="text-danger">*</span></label
+                    >
+                
+                        <input
+                      type="text"
+                      @input="errors.database = null"
+                      v-model="database"
+                      class="form-control"
+                      placeholder="Enter database name"
                     />
 
-                                        
-                                        </div>
-
-
-
-                    
-                    </div>
-
-                  
-                    <p class="text-danger mt-1" v-if="errors.category_icon">
-                      {{ errors.category_icon[0] }}
+                    <p class="text-danger mt-1" v-if="errors.database">
+                      {{ errors.database[0] }}
                     </p>
+                  </div>
+                </div>
+              </div>
 
-                     <img :src="category_icon" alt="" style="height: 100x; width: 100px;" />
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="col-form-label"
+                      >Subdomain<span class="text-danger">*</span></label
+                    >
+                
+                        <input
+                      type="text"
+                      @input="errors.subdomain = null"
+                      v-model="subdomain"
+                      class="form-control"
+                      placeholder="Enter subdomain"
+                    />
 
-                     <i @click.prevent="category_icon=''" v-if="category_icon" class='fas fa-trash-alt'></i>
-
+                    <p class="text-danger mt-1" v-if="errors.subdomain">
+                      {{ errors.subdomain[0] }}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -186,8 +189,14 @@
                 >
                   Cancel
                 </button>
-                <button @click.prevent="add" class="btn btn-primary submit-btn">
-                  Submit
+                <button @click.prevent="add" class="btn btn-primary submit-btn" :disabled="isSubmitting">
+                  <span v-if="isSubmitting">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    Submitting...
+                  </span>
+                  <span v-else>
+                    Submit
+                  </span>
                 </button>
               </div>
             </form>
@@ -202,7 +211,7 @@
       <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Update {{ title }}</h5>
+            <h5 class="modal-title">Update Tenant</h5>
             <button
               type="button"
               class="close"
@@ -218,44 +227,44 @@
                 <div class="col-md-6">
                   <div class="form-group">
                     <label class="col-form-label"
-                      >Date<span class="text-danger">*</span></label
+                      >Tenant Name<span class="text-danger">*</span></label
                     >
                     <input
-                      type="date"
-                      @input="errors.date = null"
-                      v-model="holiday.date"
+                      type="text"
+                      @input="errors.name = null"
+                      v-model="tenant.name"
                       class="form-control"
                     />
-                    <p class="text-danger mt-1" v-if="errors.date">
-                      {{ errors.date[0] }}
+                    <p class="text-danger mt-1" v-if="errors.name">
+                      {{ errors.name[0] }}
                     </p>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group">
-                    <label class="col-form-label">Holiday name</label>
+                    <label class="col-form-label">Tenant Email</label>
                     <input
-                      type="text"
-                      @input="errors.holiday_name = null"
-                      v-model="holiday.holiday_name"
+                      type="email"
+                      @input="errors.email = null"
+                      v-model="tenant.email"
                       class="form-control"
                     />
-                    <p class="text-danger mt-1" v-if="errors.holiday_name">
-                      {{ errors.holiday_name[0] }}
+                    <p class="text-danger mt-1" v-if="errors.email">
+                      {{ errors.email[0] }}
                     </p>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-group">
-                    <label class="col-form-label">Work Rate (ex:10%)</label>
+                    <label class="col-form-label">Tenant Phone</label>
                     <input
-                      type="text"
-                      @input="errors.rate = null"
-                      v-model="holiday.rate"
+                      type="tel"
+                      @input="errors.phone = null"
+                      v-model="tenant.phone"
                       class="form-control"
                     />
-                    <p class="text-danger mt-1" v-if="errors.rate">
-                      {{ errors.rate[0] }}
+                    <p class="text-danger mt-1" v-if="errors.phone">
+                      {{ errors.phone[0] }}
                     </p>
                   </div>
                 </div>
@@ -287,7 +296,7 @@
         <div class="modal-content">
           <div class="modal-body">
             <div class="form-header">
-              <h3>Delete {{ title }}</h3>
+              <h3>Delete Tenant</h3>
               <button
                 type="button"
                 class="close visually-hidden"
@@ -338,82 +347,192 @@ export default {
 
   data() {
     return {
-      title: "Product Category",
+      title: "Tenants",
       errors: {},
-      holidays: [],
+      tenants: [],
       categories: [],
-      department: {},
       uuid: "",
-      holiday: {}, 
-      category_icon: "",// Used for the edit form
-      date: "",
-      holiday_name: "",
-      rate: "",
+      tenant: {}, 
+      name: "",
+      database: "",
+      subdomain: "",
+      isSubmitting: false,
+      dataTableOptions: {
+        serverSide: true,
+        processing: true,
+        ajax: {
+          url: process.env.VUE_APP_BASE_URL + 'tenant',
+          type: 'GET',
+          dataSrc: 'data',
+          data: function(d) {
+            return {
+              draw: d.draw,
+              start: d.start,
+              length: d.length,
+              search: {
+                value: d.search.value,
+                regex: d.search.regex
+              }
+            };
+          },
+          dataFilter: function(data) {
+            const json = JSON.parse(data);
+            return JSON.stringify(json);
+          }
+        },
+        columns: [
+          { data: 'name' },
+          { data: 'subdomain' },
+          { data: 'database' },
+          { 
+            data: 'status',
+            render: function(data) {
+              return data ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-danger">Inactive</span>';
+            }
+          },
+          { 
+            data: null,
+            orderable: false,
+            render: function(data, type, row) {
+              const uuid = row.uuid || row.id;
+              return `<a href='#' onclick='edit("${uuid}")' data-bs-toggle='modal' data-bs-target='#editModal'><i class='fas fa-pen'></i></a> 
+                     <a href='#' onclick='deletePopUp("${uuid}")' data-bs-toggle='modal' data-bs-target='#deleteModal'><i class='ms-3 far fa-trash-alt'></i></a>`;
+            }
+          }
+        ],
+        order: [[0, 'asc']]
+      }
     };
   },
   methods: {
-    list() {
-      axios
-        .get("/partner/category")
-        .then((response) => {
-          if (response) {
-            const categories = response.data.data;
-            this.categories = [];
-            categories.forEach((brand) => {
-              const uuid = brand.uuid; // Make sure the UUID is correctly retrieved here
-              const name = brand.name;
-              const icon = brand.category_icon;
-              const category_icon = `<img src="${icon}" style="width: 50px; height: 50px;" alt="Image" />`
-                
-                const action = `<a href='#' onclick='edit("${uuid}")' data-bs-toggle='modal' data-bs-target='#editModal'><i class='fas fa-pen'></i></a> 
-                 <a href='#' onclick='deletePopUp("${uuid}")' data-bs-toggle='modal' data-bs-target='#deleteModal'><i class='ms-3 far fa-trash-alt'></i></a>`;
-     
-
-              this.categories.push([ name, category_icon, action]);
-            });
+    showSuccessToast() {
+      // Create and show success toast
+      const toast = document.createElement('div');
+      toast.className = 'toast-success';
+      toast.innerHTML = `
+        <div class="toast-content">
+          <i class="fas fa-check-circle"></i>
+          <span>Tenant added successfully!</span>
+        </div>
+      `;
+      
+      // Add toast styles
+      toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #28a745;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 5px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        min-width: 250px;
+        animation: slideIn 0.3s ease-out;
+      `;
+      
+      // Add content styles
+      const toastContent = toast.querySelector('.toast-content');
+      toastContent.style.cssText = `
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      `;
+      
+      // Add icon styles
+      const icon = toast.querySelector('i');
+      icon.style.cssText = `
+        font-size: 18px;
+      `;
+      
+      // Add animation keyframes
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes slideIn {
+          from {
+            transform: translateX(100%);
+            opacity: 0;
           }
-        })
-        .catch((error) => {
-          console.log(error);
-        });
+          to {
+            transform: translateX(0);
+            opacity: 1;
+          }
+        }
+        @keyframes slideOut {
+          from {
+            transform: translateX(0);
+            opacity: 1;
+          }
+          to {
+            transform: translateX(100%);
+            opacity: 0;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+      
+      // Add to body
+      document.body.appendChild(toast);
+      
+      // Remove after 3 seconds
+      setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease-in';
+        setTimeout(() => {
+          document.body.removeChild(toast);
+        }, 300);
+      }, 3000);
     },
-
-    handleFileUpload(event) {
-      const file = event.target.files[0];
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.category_icon = reader.result;
-      };
-      reader.readAsDataURL(file);
-    },
-
 
     add() {
-
+      // Clear previous errors
+      this.errors = {};
+      
+      // Set loading state
+      this.isSubmitting = true;
+      
       axios
-        .post("/partner/category", {
+        .post("/tenant", {
           name: this.name,
-          category_icon: this.category_icon,
-          
+          database: this.database,
+          subdomain: this.subdomain,
         })
         .then((response) => {
           if (response) {
+            // Show success toast
+            this.showSuccessToast();
+            
             this.name = "";
-            this.category_icon = "";
-            this.list();
+            this.database = "";
+            this.subdomain = "";
+            
+            // Refresh DataTable
+            if (this.$refs.dataTable) {
+              this.$refs.dataTable.DataTable.ajax.reload();
+            }
+            
             $("#addModal .close").click();
           }
         })
         .catch((error) => {
-          this.errors = error.response.data.errors;
+          if (error.response && error.response.data && error.response.data.errors) {
+            this.errors = error.response.data.errors;
+          } else {
+            console.log(error);
+          }
+        })
+        .finally(() => {
+          // Reset loading state
+          this.isSubmitting = false;
         });
     },
     update() {
       axios
-        .put("/partner/holidays/" + this.holiday.uuid, {
-          date: this.holiday.date,
-          holiday_name: this.holiday.holiday_name,
-          rate: this.holiday.rate,
+        .put("/admin/tenants/" + this.tenant.uuid, {
+          name: this.tenant.name,
+          email: this.tenant.email,
+          phone: this.tenant.phone,
         })
         .then((response) => {
           if (response) {
@@ -427,7 +546,7 @@ export default {
     },
     delete_single() {
       axios
-        .delete("/partner/holidays/" + this.uuid)
+        .delete("/admin/tenants/" + this.uuid)
         .then((response) => {
           if (response) {
             $("#deleteModal .close").click();
@@ -440,14 +559,10 @@ export default {
     },
     edit(uuid) {
       axios
-        .get("/partner/holidays/" + uuid)
+        .get("/admin/tenants/" + uuid)
         .then((response) => {
           if (response) {
-            this.holiday = response.data.data;
-
-            this.date = this.holiday.date;
-            this.holiday_name = this.holiday.holiday_name;
-            this.rate = this.holiday.rate;
+            this.tenant = response.data.data;
           }
         })
         .catch((error) => {
@@ -462,7 +577,7 @@ export default {
     // this.name = JSON.parse(localStorage.getItem("user")).user.name;
     window.edit = this.edit;
     window.deletePopUp = this.deletePopUp;
-    this.list();
+    // Initialize DataTable will be handled automatically by the component
   },
 };
 </script>

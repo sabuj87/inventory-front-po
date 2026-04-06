@@ -1,6 +1,6 @@
 <template>
 <auth-master-view v-if="this.$route.meta.layout == 'auth'" />
-<partner-master-view v-if="this.$route.meta.layout == 'partner'" />
+<master-view v-if="this.$route.meta.layout == 'page'" />
 
 
 
@@ -9,12 +9,12 @@
 
 <script>
 import AuthMasterView from "@/components/masterview/AuthMasterView.vue";
-import PartnerMasterView from "@/components/masterview/PartnerMasterView.vue";
+import MasterView from "@/components/masterview/MasterView.vue";
 
 export default {
   components: {
     AuthMasterView,
-    PartnerMasterView,     
+    MasterView,     
   
   },
 

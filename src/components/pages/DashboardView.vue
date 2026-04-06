@@ -6,7 +6,7 @@
       <div class="row">
         <div class="col-md-12">
           <div class="page-head-box">
-            <h3>Welcome To Partner Dashboard</h3>
+            <h3>Dashboard</h3>
             <nav aria-label="breadcrumb">
               <ol class="breadcrumb">
                 <router-link :to="{ name: 'dashboard' }">

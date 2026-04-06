@@ -370,14 +370,7 @@
 
 
         if(JSON.parse(localStorage.getItem("user"))){
-
-               this.partner_image=JSON.parse(localStorage.getItem("user")).data.more.partner.partner_icon
-               this.partner_name=JSON.parse(localStorage.getItem("user")).data.more.partner.partner_name
-               this.dms_name=JSON.parse(localStorage.getItem("user")).data.more.dms_name
-               this.dms_org_name=JSON.parse(localStorage.getItem("user")).data.more.dms_org_name
-               this.dms_email=JSON.parse(localStorage.getItem("user")).data.more.dms_email
-               this.dms_phone=JSON.parse(localStorage.getItem("user")).data.more.dms_phone
-
+          // 
 
 
 

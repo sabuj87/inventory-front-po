@@ -12,14 +12,14 @@ import VerificationView from '@/components/auth/VerificationView.vue'
 
 // Partner
 
-import ApplicationListView from '@/components/partner/ApplicationListView'
-import DashboardView from '@/components/partner/DashboardView'
-import ProductPartnersView from '@/components/partner/ProductPartnersView.vue'
-import PartnerUserListView from '@/components/partner/PartnerUserListView.vue'
-import RoleView from '@/components/partner/RoleView.vue'
-import ProductCategoryView from '@/components/partner/ProductCategoryView.vue'
-import ProductBrandView from '@/components/partner/ProductBrandView.vue'
-import ProductsView from '@/components/partner/ProductsView.vue'
+import ApplicationListView from '@/components/pages/ApplicationListView'
+import DashboardView from '@/components/pages/DashboardView'
+import ProductPartnersView from '@/components/pages/ProductPartnersView.vue'
+import PartnerUserListView from '@/components/pages/PartnerUserListView.vue'
+import RoleView from '@/components/pages/RoleView.vue'
+import TenantsView from '@/components/pages/TenantsView.vue'
+import ProductBrandView from '@/components/pages/ProductBrandView.vue'
+import ProductsView from '@/components/pages/ProductsView.vue'
 
 
 
@@ -51,23 +51,23 @@ const routes = [
   
   
 
-  // admin Route
+  // Page Route
   {
-    path: '/partner',
-    name: 'partner',
-    meta: { layout: "partner", login: true },
+    path: '/po',
+    name: 'po',
+    meta: { layout: "page", login: true },
     children: [
         {
            path: 'dashboard',
            name: 'dashboard',
-           meta: { partner_dashboard: true },
+           meta: { dashboard: true },
            component: DashboardView,
         },
    
         {
          path: 'applications',
          name: 'applications',
-         meta: { partner_applications: true },
+         meta: { applications: true },
          component: ApplicationListView,
         },
 
@@ -81,7 +81,7 @@ const routes = [
         {
          path: 'partner-users-list',
          name: 'partner-users-list',
-         meta: { partner_partner_users_list: true },
+         meta: { partner_users_list: true },
          component: PartnerUserListView,
         },
 
@@ -92,9 +92,15 @@ const routes = [
         },
 
         {
+         path: 'tenant-list',
+         name: 'tenant-list',
+         component: TenantsView,
+        },
+
+        {
          path: 'product-category',
          name: 'product-category',
-         component: ProductCategoryView,
+         component: TenantsView,
         },
 
         {
@@ -106,7 +112,7 @@ const routes = [
        {
          path: 'products',
          name: 'products',
-         meta: { partner_products: true },
+         meta: { products: true },
          component: ProductsView,
        },
    
@@ -149,71 +155,8 @@ router.beforeEach((to, from, next) => {
  
      if (user) {
 
-       var permissions = JSON.parse(user.data.role.permissions);
-
-       if (to.matched.some(record => record.meta.partner_dashboard)) {
-
-          if (permissions.partner.dashboard){
-            next();
-
-
-          }
-
-
-              
-
-       }
-
-
-
-       if (to.matched.some(record => record.meta.partner_applications)) {
-
-          if (permissions.partner.applications){
-            next();
-
-
-          }
-
-
-              
-
-       }
-
-
-
-        if (to.matched.some(record => record.meta.partner_partner_users_list)) {
-
-          if (permissions.partner.user_management){
-            next();
-
-          }
-
-
-              
-
-       }
-
-       if (to.matched.some(record => record.meta.partner_products)) {
-
-          if (permissions.partner.products){
-            next();
-
-          }
-
-
-              
-
-       }
-
-
-
-
-
-
-        // next();
- 
-
       
+      next();
  
  
      }
